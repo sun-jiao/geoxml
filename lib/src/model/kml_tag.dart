@@ -22,6 +22,8 @@ class KmlTag {
   static const styleUrl = 'styleUrl';
   static const id = 'id';
   static const styleMap = 'StyleMap';
+  static const pair = 'Pair';
+  static const key = 'key';
   static const polyStyle = 'PolyStyle';
   static const lineStyle = 'LineStyle';
   static const iconStyle = 'IconStyle';

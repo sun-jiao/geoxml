@@ -24,6 +24,11 @@ class GeoStyle {
 
   /// see `BalloonStyle`
   BalloonStyle? balloonStyle;
+
+  /// StyleMap represents a mapping of style keys to style URLs, combining style
+  /// variants. Typically keys are 'normal' or 'highlight'.
+  Map<String, String>? styleMap;
+
   // ListStyle? listStyle;
   GeoStyle({
     this.id,
@@ -32,6 +37,7 @@ class GeoStyle {
     this.iconStyle,
     this.labelStyle,
     this.balloonStyle,
+    this.styleMap,
     // this.listStyle,
   });
 }
