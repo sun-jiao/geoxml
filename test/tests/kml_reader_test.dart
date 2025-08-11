@@ -127,4 +127,122 @@ void main() {
     expect(kml.polygons.length, 1);
     expect(kml.polygons.first.outerBoundaryIs.rtepts.length, 7);
   });
+
+  test('read kml with StyleMap', () async {
+    final kml = await KmlReader()
+        .fromString(await File('test/assets/stylemap_test.kml').readAsString());
+
+    // Verify that all styles are loaded
+    expect(kml.styles.length, 3);
+
+    // Find the StyleMap
+    final styleMap =
+        kml.styles.firstWhere((style) => style.id == 'testStyleMap');
+    expect(styleMap.styleMap, isNotNull);
+    expect(styleMap.styleMap!['normal'], '#normalStyle');
+    expect(styleMap.styleMap!['highlight'], '#highlightStyle');
+
+    // Find the normal and highlight styles
+    final normalStyle =
+        kml.styles.firstWhere((style) => style.id == 'normalStyle');
+    expect(normalStyle.iconStyle, isNotNull);
+    expect(normalStyle.iconStyle!.color, 0xff00ff00); // Green
+    expect(normalStyle.iconStyle!.scale, 1.0);
+    expect(normalStyle.lineStyle!.color, 0xff0000ff); // Blue
+    expect(normalStyle.lineStyle!.width, 2.0);
+
+    final highlightStyle =
+        kml.styles.firstWhere((style) => style.id == 'highlightStyle');
+    expect(highlightStyle.iconStyle, isNotNull);
+    expect(highlightStyle.iconStyle!.color, 0xffff0000); // Red
+    expect(highlightStyle.iconStyle!.scale, 1.5);
+    expect(highlightStyle.lineStyle!.color, 0xffff0000); // Red
+    expect(highlightStyle.lineStyle!.width, 4.0);
+
+    // Verify that waypoints and routes have the StyleMap attached
+    expect(kml.wpts.length, 1);
+    expect(kml.wpts.first.style, isNotNull);
+    expect(kml.wpts.first.style!.styleMap, isNotNull);
+    expect(kml.wpts.first.style!.id, 'testStyleMap');
+    expect(kml.wpts.first.style!.styleMap!['normal'], '#normalStyle');
+    expect(kml.wpts.first.style!.styleMap!['highlight'], '#highlightStyle');
+
+    expect(kml.rtes.length, 1);
+    expect(kml.rtes.first.style, isNotNull);
+    expect(kml.rtes.first.style!.styleMap, isNotNull);
+    expect(kml.rtes.first.style!.id, 'testStyleMap');
+    expect(kml.rtes.first.style!.styleMap!['normal'], '#normalStyle');
+    expect(kml.rtes.first.style!.styleMap!['highlight'], '#highlightStyle');
+  });
+
+  test('read kml with StyleMap edge cases', () async {
+    const xml = '''<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+    <Style id="normalStyle">
+        <IconStyle>
+            <color>ff00ff00</color>
+            <scale>1.0</scale>
+        </IconStyle>
+    </Style>
+    
+    <!-- StyleMap with missing highlight style -->
+    <StyleMap id="incompleteStyleMap">
+        <Pair>
+            <key>normal</key>
+            <styleUrl>#normalStyle</styleUrl>
+        </Pair>
+        <Pair>
+            <key>highlight</key>
+            <styleUrl>#nonExistentStyle</styleUrl>
+        </Pair>
+    </StyleMap>
+    
+    <!-- StyleMap with only custom state -->
+    <StyleMap id="customStyleMap">
+        <Pair>
+            <key>custom</key>
+            <styleUrl>#normalStyle</styleUrl>
+        </Pair>
+    </StyleMap>
+    
+    <Placemark>
+        <name>Test Point 1</name>
+        <styleUrl>#incompleteStyleMap</styleUrl>
+        <Point>
+            <coordinates>-122.36868,37.831145,0</coordinates>
+        </Point>
+    </Placemark>
+    
+    <Placemark>
+        <name>Test Point 2</name>
+        <styleUrl>#customStyleMap</styleUrl>
+        <Point>
+            <coordinates>-122.36768,37.832145,0</coordinates>
+        </Point>
+    </Placemark>
+</Document>
+</kml>''';
+
+    final kml = await KmlReader().fromString(xml);
+
+    expect(kml.styles.length,
+        3); // normalStyle, incompleteStyleMap, customStyleMap
+    expect(kml.wpts.length, 2);
+
+    // First waypoint should have the incomplete StyleMap attached
+    expect(kml.wpts[0].style, isNotNull);
+    expect(kml.wpts[0].style!.styleMap, isNotNull);
+    expect(kml.wpts[0].style!.id, 'incompleteStyleMap');
+    expect(kml.wpts[0].style!.styleMap!['normal'], '#normalStyle');
+    expect(kml.wpts[0].style!.styleMap!['highlight'], '#nonExistentStyle');
+
+    // Second waypoint should have the custom StyleMap attached
+    expect(kml.wpts[1].style, isNotNull);
+    expect(kml.wpts[1].style!.styleMap, isNotNull);
+    expect(kml.wpts[1].style!.id, 'customStyleMap');
+    expect(kml.wpts[1].style!.styleMap!['custom'], '#normalStyle');
+    // Verify that 'normal' key doesn't exist in customStyleMap
+    expect(kml.wpts[1].style!.styleMap!.containsKey('normal'), false);
+  });
 }
