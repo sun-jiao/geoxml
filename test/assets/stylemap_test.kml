@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" 
+	xmlns:atom="http://www.w3.org/2005/Atom" 
+	xmlns:gx="http://www.google.com/kml/ext/2.2" 
+	>
+<Document>
+    <name>StyleMap Test</name>
+    
+    <!-- Normal style -->
+    <Style id="normalStyle">
+        <IconStyle>
+            <color>ff00ff00</color>
+            <scale>1.0</scale>
+            <Icon>
+                <href>http://maps.google.com/mapfiles/kml/pal3/icon21.png</href>
+            </Icon>
+        </IconStyle>
+        <LineStyle>
+            <color>ff0000ff</color>
+            <width>2.0</width>
+        </LineStyle>
+    </Style>
+    
+    <!-- Highlight style -->
+    <Style id="highlightStyle">
+        <IconStyle>
+            <color>ffff0000</color>
+            <scale>1.5</scale>
+            <Icon>
+                <href>http://maps.google.com/mapfiles/kml/pal3/icon21.png</href>
+            </Icon>
+        </IconStyle>
+        <LineStyle>
+            <color>ffff0000</color>
+            <width>4.0</width>
+        </LineStyle>
+    </Style>
+    
+    <!-- StyleMap that references both styles -->
+    <StyleMap id="testStyleMap">
+        <Pair>
+            <key>normal</key>
+            <styleUrl>#normalStyle</styleUrl>
+        </Pair>
+        <Pair>
+            <key>highlight</key>
+            <styleUrl>#highlightStyle</styleUrl>
+        </Pair>
+    </StyleMap>
+    
+    <!-- Placemark using the StyleMap -->
+    <Placemark>
+        <name>Test Point</name>
+        <description>A point using StyleMap</description>
+        <styleUrl>#testStyleMap</styleUrl>
+        <Point>
+            <coordinates>-122.36868,37.831145,0</coordinates>
+        </Point>
+    </Placemark>
+    
+    <!-- LineString using the StyleMap -->
+    <Placemark>
+        <name>Test Line</name>
+        <description>A line using StyleMap</description>
+        <styleUrl>#testStyleMap</styleUrl>
+        <LineString>
+            <coordinates>-122.36868,37.831145,0 -122.36768,37.832145,0</coordinates>
+        </LineString>
+    </Placemark>
+</Document>
+</kml>

@@ -83,6 +83,9 @@ class KmlReader {
           case KmlTag.style:
             geoXml.styles.add(await _readStyle(iterator, val.name));
             break;
+          case KmlTag.styleMap:
+            geoXml.styles.add(await _readStyleMap(iterator, val.name));
+            break;
         }
       }
     }
@@ -1010,5 +1013,76 @@ class KmlReader {
       }
     }
     return balloonStyle;
+  }
+
+  Future<GeoStyle> _readStyleMap(
+      StreamIterator<XmlEvent> iterator, String tagName) async {
+    final styleMap = GeoStyle();
+    final elm = iterator.current;
+
+    if ((elm is XmlStartElementEvent) && !elm.isSelfClosing) {
+      for (final attribute in elm.attributes) {
+        if (attribute.name == KmlTag.id) {
+          styleMap.id = attribute.value;
+        }
+      }
+
+      styleMap.styleMap = <String, String>{};
+
+      while (await iterator.moveNext()) {
+        final val = iterator.current;
+
+        if (val is XmlStartElementEvent) {
+          switch (val.name) {
+            case KmlTag.pair:
+              final pair = await _readStyleMapPair(iterator, val.name);
+              if (pair != null) {
+                styleMap.styleMap![pair.$1] = pair.$2;
+              }
+              break;
+          }
+        }
+
+        if (val is XmlEndElementEvent && val.name == tagName) {
+          break;
+        }
+      }
+    }
+
+    return styleMap;
+  }
+
+  Future<(String, String)?> _readStyleMapPair(
+      StreamIterator<XmlEvent> iterator, String tagName) async {
+    final elm = iterator.current;
+    String? key;
+    String? styleUrl;
+
+    if ((elm is XmlStartElementEvent) && !elm.isSelfClosing) {
+      while (await iterator.moveNext()) {
+        final val = iterator.current;
+
+        if (val is XmlStartElementEvent) {
+          switch (val.name) {
+            case KmlTag.key:
+              key = await _readString(iterator, val.name);
+              break;
+            case KmlTag.styleUrl:
+              styleUrl = await _readString(iterator, val.name);
+              break;
+          }
+        }
+
+        if (val is XmlEndElementEvent && val.name == tagName) {
+          break;
+        }
+      }
+    }
+
+    if (key != null && styleUrl != null) {
+      return (key, styleUrl);
+    }
+
+    return null;
   }
 }
